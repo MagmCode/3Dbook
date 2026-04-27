@@ -1,0 +1,242 @@
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #050505;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --neon-pink: #ff2dd3;
+            --neon-blue: #00f0ff;
+            --neon-purple: #7c4dff;
+            --book-width: 280px;
+            --book-height: 400px;
+        }
+
+        .book-wrap {
+            width: var(--book-width);
+            height: var(--book-height);
+            perspective: 1800px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: translateX(var(--tx, 0px)) rotateX(var(--rx, 15deg)) rotateY(var(--ry, -15deg));
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .book.open {
+            --tx: 140px;
+            --rx: 5deg;
+            --ry: -5deg;
+        }
+
+        /* --- LOMO --- */
+        .spine {
+            position: absolute;
+            width: 32px;
+            height: 100%;
+            left: 0;
+            background: linear-gradient(180deg, #111, #222);
+            transform-origin: left center;
+            transform: translateZ(-16px) translateX(-16px) rotateY(-90deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            transform-style: preserve-3d;
+        }
+
+        .spine::before {
+            content: "";
+            position: absolute;
+            width: 4px;
+            height: 80%;
+            background: linear-gradient(180deg, var(--neon-pink), var(--neon-blue));
+            border-radius: 10px;
+            box-shadow: 0 0 15px var(--neon-pink), 0 0 10px var(--neon-blue);
+        }
+
+        .spine-text {
+            color: white;
+            font-weight: 800;
+            font-size: 0.8rem;
+            transform: rotate(-90deg);
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px var(--neon-pink);
+        }
+
+        /* --- CONTRAPORTADA (Tapa trasera fija) --- */
+        .hardcover-back {
+            position: absolute;
+            inset: 0;
+            background: #121212;
+            transform: translateZ(-16px);
+            border-radius: 0 10px 10px 0;
+            box-shadow: 20px 20px 40px rgba(0, 0, 0, 0.8);
+            border: 1px solid #222;
+            cursor: pointer;
+        }
+
+        /* --- PORTADA --- */
+        .cover-wrapper {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transform-origin: left center;
+            transform: rotateY(0deg) translateZ(16px);
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+            z-index: 50;
+            /* Arriba cuando está cerrado */
+        }
+
+        .book.open .cover-wrapper {
+            transform: rotateY(-180deg) translateZ(16px);
+            box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.6);
+            /* Corrección clave: Quitar z-index al abrir para no robar los clics de las páginas */
+            z-index: 0;
+        }
+
+        .cover-front,
+        .cover-inner {
+            position: absolute;
+            inset: 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .cover-front {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e 50%, var(--neon-purple));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform: rotateY(0deg) translateZ(1px);
+        }
+
+        .cover-inner {
+            background: #111;
+            transform: rotateY(180deg) translateZ(1px);
+            border-radius: 10px 0 0 10px;
+            border-right: 2px solid var(--neon-blue);
+        }
+
+        .title {
+            color: white;
+            font-weight: 800;
+            font-size: 1.8rem;
+            text-align: center;
+            text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-blue);
+        }
+
+        /* --- PÁGINAS DINÁMICAS --- */
+        .page {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transform-origin: left center;
+            transform: rotateY(0deg) translateZ(calc(15px - (var(--i) * 3px)));
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+            /* Corrección clave de clics: Orden jerárquico lógico en CSS (Sin JS) */
+            z-index: calc(20 - var(--i));
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg) translateZ(calc(15px - (var(--i) * 3px)));
+            /* Al pasar a la izquierda, aumentamos drásticamente el z-index para que quede arriba */
+            z-index: calc(30 + var(--i));
+        }
+
+        .sheet {
+            position: absolute;
+            inset: 2px 0;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0 8px 8px 0;
+            overflow: hidden;
+        }
+
+        /* Corrección de espejado: Separación física de 1px entre el frente y el reverso */
+        .sheet.front {
+            background: #fff;
+            box-shadow: inset 4px 0 15px rgba(0, 0, 0, 0.05);
+            transform: rotateY(0deg) translateZ(1px);
+        }
+
+        .sheet.back {
+            background: #f4f4f4;
+            border-radius: 8px 0 0 8px;
+            box-shadow: inset -4px 0 15px rgba(0, 0, 0, 0.05);
+            transform: rotateY(180deg) translateZ(1px);
+        }
+
+        .book.open .page:not(.flipped):hover {
+            transform: rotateY(-3deg) translateZ(calc(15px - (var(--i) * 3px)));
+        }
+
+        .quote-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .quote-source {
+            font-size: 0.9rem;
+            color: #777;
+            margin-top: 1rem;
+            font-style: italic;
+        }
+
+        .page-num {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.8rem;
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        .sheet.front .page-num {
+            right: 20px;
+        }
+
+        .sheet.back .page-num {
+            left: 20px;
+        }
+
+        @media (max-width: 600px) {
+            :root {
+                --book-width: 220px;
+                --book-height: 320px;
+            }
+
+            .book.open {
+                --tx: 100px;
+            }
+
+            .quote-text {
+                font-size: 0.9rem;
+            }
+        }

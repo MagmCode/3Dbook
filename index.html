@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Libro 3D Neón Dinámico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+    
+
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center overflow-hidden">
+
+    <div id="hint" class="absolute top-10 text-gray-400 text-sm tracking-widest uppercase transition-opacity duration-500">
+        Haz clic en el libro para abrirlo
+    </div>
+
+    <main class="w-full h-full flex items-center justify-center">
+        <div class="book-wrap">
+            <div id="book" class="book">
+                
+                <!-- Tapa trasera (Cierra el libro al darle click si no hay páginas sobre ella) -->
+                <div class="hardcover-back" id="back-cover" aria-label="Cerrar"></div>
+
+                <div class="spine">
+                    <div class="spine-text"></div>
+                </div>
+
+                <div id="pages-container"></div>
+
+                <!-- Tapa frontal -->
+                <div class="cover-wrapper" id="cover-group" aria-label="Portada">
+                    <div class="cover-front">
+                        <div class="title">LETRAS<br>NEÓN</div>
+                        <div class="mt-4 px-4 py-1 border border-[var(--neon-blue)] rounded-full text-[var(--neon-blue)] text-xs">VOL I</div>
+                    </div>
+                    <div class="cover-inner"></div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+<script src="script.js"></script>
+</body>
+</html>
