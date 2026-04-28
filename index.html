@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Libro 3D Neón Dinámico</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css" />
     
 
@@ -32,13 +33,16 @@
                 <!-- Tapa frontal -->
                 <div class="cover-wrapper" id="cover-group" aria-label="Portada">
                     <div class="cover-front">
-                        <div class="title">LETRAS<br>NEÓN</div>
-                        <div class="mt-4 px-4 py-1 border border-[var(--neon-blue)] rounded-full text-[var(--neon-blue)] text-xs">VOL I</div>
+                        <div class="title">
+                            <img src="./rose.webp" alt="ROSE" srcset="">
+                        </div>
+                        <!-- <div class="mt-4 px-4 py-1 border border-[var(--neon-blue)] rounded-full text-[var(--neon-blue)] text-xs">VOL I</div> -->
                     </div>
                     <div class="cover-inner"></div>
                 </div>
 
             </div>
+            <button id="star-btn" class="star-toggle-btn" aria-pressed="false" aria-hidden="true"  hidden="true" aria-label="Activar lluvia de rosas">Lluvia de rosas</button>
         </div>
     </main>
 <script src="script.js"></script>
