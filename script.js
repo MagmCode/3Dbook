@@ -179,6 +179,70 @@
 
         const pages = document.querySelectorAll('.page');
 
+        // Buscador de páginas: ir directamente a la página (por número de quote -> página)
+        const pageSearchForm = document.getElementById('page-search-form');
+        const pageSearchInput = document.getElementById('page-search-input');
+
+        function goToPageNumber(n) {
+            if (n == null) return;
+            let num = parseInt(String(n).trim(), 10);
+            if (isNaN(num)) return;
+            // limitar entre 1 y número total de quotes
+            num = Math.max(1, Math.min(num, quotes.length));
+            // cada página contiene hasta 2 quotes -> calcular índice de página objetivo (1-based)
+            const targetPage = Math.ceil(num / 2);
+            const showBack = (num % 2 === 0);
+
+            // Si estamos en modo móvil (vista única), navegar por la secuencia móvil
+            if (mobileMode && mobileSequence && mobileSequence.length) {
+                // buscar el índice en mobileSequence cuyo .page-num coincida con `num`
+                const found = mobileSequence.findIndex(node => {
+                    const pn = node.querySelector ? node.querySelector('.page-num') : null;
+                    if (!pn) return false;
+                    return parseInt(pn.textContent, 10) === num;
+                });
+                if (found !== -1) {
+                    showMobileIndex(found);
+                    return;
+                }
+            }
+
+            // abrir libro si está cerrado
+            if (!book.classList.contains('open')) {
+                book.classList.add('open');
+                hint.innerText = "Haz clic en las hojas para avanzar o retroceder";
+            }
+
+            // Voltear todas las páginas necesarias. Las páginas con índice menor
+            // al target deben quedar volteadas; además, si la quote pedida es
+            // la parte trasera (número par), volteamos la propia página objetivo.
+            pages.forEach(p => {
+                const i = parseInt(p.style.getPropertyValue('--i'), 10) || 0;
+                if (i < targetPage || (i === targetPage && showBack)) {
+                    p.classList.add('flipped');
+                } else {
+                    p.classList.remove('flipped');
+                }
+            });
+
+            setTimeout(() => {
+                updateEndButton();
+                const match = Array.from(pages).find(p => parseInt(p.style.getPropertyValue('--i'), 10) === targetPage);
+                if (match) {
+                    try { match.focus(); } catch (e) {}
+                    // Asegurar que el target muestre la cara correcta
+                    if (showBack) match.classList.add('flipped'); else match.classList.remove('flipped');
+                }
+            }, 350);
+        }
+
+        if (pageSearchForm) {
+            pageSearchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                goToPageNumber(pageSearchInput.value);
+            });
+        }
+
         // Función reutilizable para cerrar todo y reiniciar
         function closeBook() {
             if (!book.classList.contains('open')) return;
@@ -419,6 +483,16 @@
             // ignorar controles e overlays
             if (e.target.closest('#star-btn') || e.target.closest('#rose-container')) return;
 
+            // Si todas las páginas están volteadas, un click dentro del libro
+            // debe cerrarlo y volver a la portada (reset).
+            const allFlippedNow = Array.from(pages).every(p => p.classList.contains('flipped'));
+            if (allFlippedNow) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeBook();
+                return;
+            }
+
             // si el click ya fue sobre una página permitimos el handler normal
             if (e.target.closest('.page')) return;
 
@@ -434,6 +508,19 @@
                     setTimeout(updateEndButton, 50);
                     return;
                 }
+            }
+
+            // Si no encontramos página bajo el cursor, pero el click fue
+            // en la zona izquierda del libro, interpretarlo como petición
+            // de volver a la portada (cerrar el libro).
+            const rect = wrap.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            // Umbral: izquierda del libro
+            if (relX < rect.width * 0.45) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeBook();
+                return;
             }
         }, { passive: false });
 
