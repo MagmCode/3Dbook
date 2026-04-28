@@ -125,6 +125,18 @@
             { text: "Dios bendiga a cada alma que intenta encontrar la luz en un mundo oscuro.", source: "Atmosphere" },
             { text: "La vida es lo que haces de ella, así que haz que valga la pena.", source: "Atmosphere" },
             { text: "No olvides sonreír, incluso cuando el cielo se esté cayendo.", source: "Atmosphere" },
+           
+            // ¿Y si no es conmingo?
+            { text: "Si cada una de nosotras fuera un libro, el suyo sería mucho más complejo de lo que sería el mío.", source: "¿Y si no es conmingo?" },
+            { text: "Puedo estar en cualquier lugar del mundo, pero mientras esté contigo cualquier espacio es casa.", source: "¿Y si no es conmingo?" },
+            { text: "Y cuando se aman los libros como los amo yo, se convierten en detalles muy precisos que se adhieren a recuerdos.", source: "¿Y si no es conmingo?" },
+            { text: "Éramos polos opuestos que, sin embargo, encajaban sin dificultad en un rompecabezas que juntas habíamos construido por error o porque así debía ser.", source: "¿Y si no es conmingo?" },
+            
+            // Sí, si es contigo
+            { text: "Contigo el mundo se siente un poquito menos caótico y mucho más brillante.", source: "Sí, si es contigo" },
+            { text: "Florecer exige pasar por todas las estaciones", source: "Sí, si es contigo" },
+            { text: "A veces el destino te pone frente a la persona correcta en el momento más inesperado.", source: "Sí, si es contigo" },
+            { text: "Contigo todo lo que con nadie nunca.", source: "Sí, si es contigo" },
 
             // Otros autores
             { text: "La lectura hace al hombre completo.", source: "Francis Bacon" },
@@ -183,7 +195,7 @@
         const pageSearchForm = document.getElementById('page-search-form');
         const pageSearchInput = document.getElementById('page-search-input');
 
-        function goToPageNumber(n) {
+        function goToPageNumber(n, opts = {}) {
             if (n == null) return;
             let num = parseInt(String(n).trim(), 10);
             if (isNaN(num)) return;
@@ -225,11 +237,20 @@
                 }
             });
 
+            const suppress = opts && opts.suppressFocus;
             setTimeout(() => {
                 updateEndButton();
                 const match = Array.from(pages).find(p => parseInt(p.style.getPropertyValue('--i'), 10) === targetPage);
                 if (match) {
-                    try { match.focus(); } catch (e) {}
+                    try {
+                        if (suppress) {
+                            match.focus();
+                            // quitar foco inmediatamente después para evitar el recuadro visible
+                            setTimeout(() => { try { if (document.activeElement === match) match.blur(); } catch (e) {} }, 80);
+                        } else {
+                            match.focus();
+                        }
+                    } catch (e) {}
                     // Asegurar que el target muestre la cara correcta
                     if (showBack) match.classList.add('flipped'); else match.classList.remove('flipped');
                 }
@@ -239,7 +260,7 @@
         if (pageSearchForm) {
             pageSearchForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                goToPageNumber(pageSearchInput.value);
+                goToPageNumber(pageSearchInput.value, { suppressFocus: true });
             });
         }
 
@@ -294,6 +315,13 @@
         // Efecto Hover / Inclinación 3D (Solo cuando está cerrado)
         wrap.addEventListener('mousemove', (e) => {
             if (book.classList.contains('open')) return;
+            // Ignorar movimientos cuando el puntero está sobre controles (p. ej. buscador)
+            if (e.target && (e.target.closest && e.target.closest('.page-search'))) {
+                // Restablecer a orientación por defecto mientras se interactúa con el buscador
+                book.style.setProperty('--rx', `15deg`);
+                book.style.setProperty('--ry', `-15deg`);
+                return;
+            }
             const rect = wrap.getBoundingClientRect();
             const x = (e.clientX - rect.left) / rect.width - 0.5;
             const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -480,17 +508,25 @@
             if (!wrap.contains(e.target) && !book.contains(e.target)) return;
             if (!book.classList.contains('open')) return;
 
-            // ignorar controles e overlays
+            // ignorar controles e overlays (botón estrellas, contenedor de rosas, y buscador)
             if (e.target.closest('#star-btn') || e.target.closest('#rose-container')) return;
+            if (e.target.closest('.page-search') || e.target.closest('#page-search-form')) return;
 
-            // Si todas las páginas están volteadas, un click dentro del libro
-            // debe cerrarlo y volver a la portada (reset).
+            // Si todas las páginas están volteadas, cerramos SOLO si el click
+            // fue en el lado derecho del libro para evitar cerrar cuando el
+            // usuario intenta volver una página desde la izquierda.
             const allFlippedNow = Array.from(pages).every(p => p.classList.contains('flipped'));
             if (allFlippedNow) {
-                e.preventDefault();
-                e.stopPropagation();
-                closeBook();
-                return;
+                const rectAll = wrap.getBoundingClientRect();
+                const relXAll = e.clientX - rectAll.left;
+                // Umbral: derecha del libro (solo cerrar si está en el 55% derecho)
+                if (relXAll > rectAll.width * 0.55) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeBook();
+                    return;
+                }
+                // Si no fue en el lado derecho, no cerramos: permitimos navegación hacia atrás
             }
 
             // si el click ya fue sobre una página permitimos el handler normal
