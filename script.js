@@ -138,9 +138,21 @@
             { text: "A veces el destino te pone frente a la persona correcta en el momento más inesperado.", source: "Sí, si es contigo" },
             { text: "Contigo todo lo que con nadie nunca.", source: "Sí, si es contigo" },
 
+            // Después del amor, nosotras (Virginia Petro de León)
+            { text: "Nos enseñaron a amar con miedo, pero estamos aprendiendo a soltar con valentía.", source: "Después del amor, nosotras" },
+            { text: "El amor no debería ser una guerra donde alguien tenga que perderse para que el otro gane.", source: "Después del amor, nosotras" },
+            { text: "Es difícil lavar el rastro de las heridas, pero siempre podemos volver a amar.", source: "Después del amor, nosotras" },
+            { text: "Sanar es aceptar que algunas historias no tienen un final feliz, pero sí un final necesario.", source: "Después del amor, nosotras" },
+
+            // No sé cómo mostrar dónde me duele (Amalia Andrade)
+            { text: "Sentir demasiado no es una debilidad, es una forma de valentía que pocos se atreven a ejercer.", source: "No sé cómo mostrar dónde me duele" },
+            { text: "A veces el dolor no necesita una explicación, solo necesita un lugar donde descansar.", source: "No sé cómo mostrar dónde me duele" },
+            { text: "Sanar no significa que el dolor nunca existió, sino que ya no controla tu vida.", source: "No sé cómo mostrar dónde me duele" },
+            { text: "Está bien no tener todas las respuestas mientras sigas haciendo las preguntas correctas.", source: "No sé cómo mostrar dónde me duele" },
+
             // Otros autores
-            { text: "La lectura hace al hombre completo.", source: "Francis Bacon" },
-            { text: "Vives mil vidas leyendo.", source: "G.R.R. Martin" },
+            { text: "El destino es una excusa para aquellos que tienen demasiado miedo de tomar sus propias decisiones.", source: "Lore" },
+            { text: "No son los dioses quienes nos hacen lo que somos. Somos nosotros quienes los creamos.", source: "Lore" },
             { text: "Un lector vive mil vidas antes de morir.", source: "George R.R. Martin" },
             { text: "No hay amigo tan leal como un libro.", source: "Ernest Hemingway" },
             { text: "El que lee mucho y anda mucho, ve mucho y sabe mucho.", source: "Miguel de Cervantes" }
